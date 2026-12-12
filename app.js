@@ -350,8 +350,8 @@ function rememberCurrent(){
 }
 function makeReport(model,policy,list,notes){
   const hardLimit=policy.limit;
-  return {工具:'MeshScope',时间:new Date().toISOString(),文件:model.name,字节数:model.size,SHA256:model.sha,
-    统计范围:'默认场景。面数、顶点数按实例累计，其余几何诊断按几何去重。边计数跳过单份超过25万面的几何。',自动指标:model.metrics,三角面硬上限:hardLimit,预算结果:policy.status,面数预算:policy,
+  return {工具:'MeshScope',时间:new Date().toISOString(),文件:model.name,字节数:model.size,
+    自动指标:model.metrics,三角面硬上限:hardLimit,预算结果:policy.status,面数预算:policy,
     自动检测:model.assessment??{状态:'待检测'}, 
     人工复核:list.map(([title],i)=>({检查项:title,结果:notes[i].status,备注:notes[i].note}))};
 }

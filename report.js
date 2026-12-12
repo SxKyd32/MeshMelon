@@ -27,8 +27,7 @@ function modelDetails(report){
   return stats([['三角面',m.triangles],['顶点',m.vertices],['材质',m.materials],['贴图',m.images.length]])+
     '<h3>面数预算</h3><p>'+esc(policy.scope)+'　·　实测 '+number(policy.actual)+' 面　·　'+
     (policy.limit===null?'未设上限':esc(policy.name)+'，上限 '+number(policy.limit)+' 面')+'　'+badge(policy.status)+'</p>'+
-    '<h3>自动检测</h3><p class="summary">'+summary+'</p>'+measurements+'<h3>人工复核</h3>'+reviews+
-    '<p class="fine">'+esc(report.统计范围)+'</p><small>SHA-256　'+esc(report.SHA256)+'</small>';
+    '<h3>自动检测</h3><p class="summary">'+summary+'</p>'+measurements+'<h3>人工复核</h3>'+reviews;
 }
 function batchDetails(report){
   const priority=['读取失败','有问题','待处理','待检测','达标'];
@@ -45,7 +44,7 @@ function batchDetails(report){
 const css=`
 *{box-sizing:border-box}body{max-width:1080px;margin:auto;padding:36px 24px 60px;color:#25232c;background:#faf9fc;font:14px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
 header{border-bottom:2px solid #37313e;padding-bottom:16px}h1{font-size:28px;margin:4px 0}h2{font-size:21px;margin:24px 0 8px}h3{margin:20px 0 6px}
-p{margin:8px 0}.summary,small,.fine{color:#595562}small{display:block;font-size:12px}.fine{font-size:12px;margin-top:18px}
+p{margin:8px 0}.summary,small{color:#595562}small{display:block;font-size:12px}
 dl{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}dl div{background:#eeecf4;border-radius:12px;padding:8px 16px}dt{font-size:12px}dd{margin:0;font-size:22px;font-weight:600}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;background:white;font-size:13px}th,td{padding:9px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #e3e0e8}th{background:#eeecf3;white-space:nowrap}td{white-space:pre-line}
 .badge{display:inline-block;white-space:nowrap;padding:1px 8px;font-size:12px;border-radius:12px;background:#ecebf0;color:#494652}.bad{background:#fae6e3;color:#892d23}.warn{background:#fff0d4;color:#785315}.ok{background:#e4f1df;color:#355a28}
