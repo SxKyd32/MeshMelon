@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src data: blob:; worker-src blob:">
+<title>MeshScope · GLB 检查器</title>
+<style>/*STYLE*/</style>
+</head>
+<body><div class="shell">
+<header>
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+      <path d="M3 14.5 18 22l15-7.5v10.3q0 1.1-1 1.6L19.4 33a3 3 0 0 1-2.8 0L4 26.4q-1-.5-1-1.6Z" fill="#292635"/>
+      <path d="m18 22 15-7.5v10.3q0 1.1-1 1.6L19.4 33a3 3 0 0 1-1.4.35Z" fill="#514b64"/>
+      <path d="M3.8 9.7 16.6 3a3 3 0 0 1 2.8 0l12.8 6.7q1.5.8 0 1.6l-12.8 6.6a3 3 0 0 1-2.8 0L3.8 11.3q-1.5-.8 0-1.6Z" fill="#cfefab" stroke="#292635" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="m10.7 7 13.9 7.2" fill="none" stroke="#292635" stroke-width="1.6"/>
+    </svg>
+    <span class="brandText"><span>MeshScope</span><small>by Ryosas Wang</small></span>
+  </div>
+  <span class="divider"></span><h1>GLB 检查器</h1>
+  <div class="actions">
+    <span class="offline"><i></i>本地工作区</span>
+    <button id="export" disabled hidden><span aria-hidden="true">↓</span> 导出报告</button>
+    <button class="primary" id="open" hidden><span aria-hidden="true">＋</span> 导入文件</button>
+    <input type="file" accept=".glb,.zip" id="file" hidden>
+  </div>
+</header>
+<section id="batchBar" hidden aria-label="批量检查">
+  <div class="batchName"><b id="batchName"></b><small id="batchState" role="status"></small></div>
+  <div class="modelSwitcher">
+    <button id="batchModel" aria-haspopup="dialog" aria-controls="modelDialog"><span class="listGlyph" aria-hidden="true">☰</span>模型列表 <b id="modelPosition"></b></button>
+    <button id="prevModel" aria-label="上一个模型" title="上一个模型">‹</button><button id="nextModel" aria-label="下一个模型" title="下一个模型">›</button>
+  </div>
+  <button class="primary" id="scanBatch">检查全部</button><button id="exportBatch">导出批量报告</button>
+</section>
+<dialog id="modelDialog" aria-labelledby="modelListTitle">
+  <div class="modelDialogHead"><div><h2 id="modelListTitle">模型列表</h2><small id="modelArchive"></small></div><button id="closeModels" aria-label="关闭模型列表">×</button></div>
+  <input id="modelSearch" type="search" aria-label="搜索模型名称或路径" placeholder="搜索模型名称或路径" autofocus>
+  <div id="modelRows" aria-label="包内模型"></div><p id="modelMessage" role="status" hidden></p>
+</dialog>
+<div id="notice"  role="status" hidden></div>
+<main id="start">
+  <section class="dropzone" aria-labelledby="startTitle">
+    <div class="pearl" aria-hidden="true"></div>
+    <h2 id="startTitle">打开你的 <em>3D 模型</em></h2>
+    <p>拖入 GLB 模型或包含多个 GLB 的 ZIP 压缩包。</p>
+    <button class="primary" id="choose">选择文件</button>
+    <kbd>Ctrl + O</kbd>
+  </section>
+</main>
+<main id="workspace" hidden>    <nav aria-label="检查面板"><button data-panel="measurements" aria-pressed="true"><i aria-hidden="true">◎</i>检测</button><button data-panel="review" aria-pressed="false"><i aria-hidden="true">☑</i>复核</button><button data-panel="resources" aria-pressed="false"><i aria-hidden="true">▦</i>资产</button></nav>
+  <section class="viewport" aria-label="模型视口">
+    <div class="assetbar">
+      <div class="file"><h2 id="assetName">载入中</h2><span id="fileInfo"></span></div>
+      <div class="viewbar">
+        <details class="displayOptions"><summary>显示</summary><div class="displayMenu">
+          <label>材质诊断<select id="debugView"><option value="other" hidden></option><option value="material">完整材质</option><option value="baseColor">基础色（无光照）</option><option value="normals">几何法线</option></select></label>
+          <label>光照方向<input id="light" type="range" min="-180" max="180" value="36"></label>
+          <label>曝光 EV<input id="exposure" type="range" min="-2" max="2" step="0.1" value="0"></label>
+          <label>地面网格<input id="gridToggle" type="checkbox" checked></label>
+        </div></details>
+      </div>
+    </div>
+    <div class="viewer">
+      <div id="stage" aria-label="交互式模型预览"></div>
+      <div class="stageTag"><i></i><span id="viewLabel">透视视图</span></div>
+      <button id="clearSolo" hidden title="恢复完整模型"></button>
+      <div id="issueTools" hidden><span id="issueLabel"></span><button id="prevIssue" aria-label="上一个问题">‹</button><output id="issueIndex"></output><button id="nextIssue" aria-label="下一个问题">›</button><button id="closeIssue" aria-label="退出定位">×</button></div>
+      <span id="renderError" hidden>启用 WebGL 2 后可查看 3D 预览。</span>
+      <div class="hud">
+        <div class="modes" aria-label="显示模式">
+          <button data-mode="material" class="active"><i class="sphere"></i>材质</button>
+          <button data-mode="clay"><i class="sphere clay"></i>灰模</button>
+          <button data-mode="wire"><i class="wire">△</i>线框</button>
+          <button data-mode="uv"><i class="checker"></i>UV 棋盘</button>
+        </div>
+        <button id="reset" title="适配视图" aria-label="适配视图">⛶</button>
+      </div>
+    </div>
+    <div class="transport" id="transport" hidden><button id="playPause">暂停</button><input id="playhead" aria-label="动画时间" type="range" min="0" step="any" value="0"><output id="clipTime"></output></div>
+    <section class="overview"><div class="sectionhead"><h2>资产概览</h2><small>默认场景</small></div>
+      <div class="stats">
+        <div><span>三角面数</span><strong id="tris">—</strong></div>
+        <div><span>顶点数</span><strong id="verts">—</strong></div>
+        <button class="statLink" data-resource="materials"><span>材质</span><strong id="mats">—</strong></button>
+        <button class="statLink" data-resource="images"><span>贴图</span><strong id="tex">—</strong></button>
+      </div>
+    </section>
+    <footer><span>左键旋转 <b>·</b> 滚轮缩放 <b>·</b> 右键平移</span><span>双击选部件</span></footer>
+  </section>
+  <aside aria-label="资产检查">
+
+
+    <section id="resources" hidden><h2 class="paneTitle">资产结构</h2>
+      <div class="resourceTabs"><button data-resource="parts">部件</button><button data-resource="materials">材质</button><button data-resource="images">贴图</button></div>
+      <div id="resourceList"></div>
+    </section>
+    <section id="review" hidden><h2 class="paneTitle">质量复核</h2>
+      <div class="progresshead">复核进度 <span id="progress">0 / 7</span></div>
+      <progress id="progressBar" value="0" max="7" aria-label="复核进度"></progress>
+      <div id="checks"></div>
+    </section>
+    <section id="measurements"><div class="panelTop"><h2 class="paneTitle">模型检测</h2><button class="primary" id="runChecks">一键检测</button></div>
+      <details class="budgetCard"><summary>面数预算 <span id="budgetChip">未设置</span></summary><div class="budget">
+        <label for="preset">面数预算</label>
+        <select id="preset"></select>
+        <label id="targetLabel" for="budgetTarget" hidden>检查范围</label><select id="budgetTarget" hidden></select>
+        <label id="limitLabel" for="budget">三角面上限</label><input id="budget" type="number" min="1" step="1" placeholder="未设置">
+        <span id="budgetState"></span>
+      </div></details>
+
+      <div class="resultSheet"><p id="scanSummary" role="status"></p>
+      <div id="groups"></div><div id="details"></div></div>
+    </section>
+  </aside>
+</main>
+</div><dialog id="textureDialog" aria-labelledby="textureTitle">
+  <div class="textureHead"><b id="textureTitle"></b><small id="textureSize"></small><button id="closeTexture" aria-label="关闭贴图">×</button></div>
+  <div id="texturePane"></div>
+  <div class="textureTools"><select id="channel" aria-label="贴图通道"><option>RGBA</option><option>R</option><option>G</option><option>B</option><option>A</option></select><select id="zoom" aria-label="贴图缩放"><option value="fit">适应窗口</option><option value="1">100%</option><option value="2">200%</option></select></div>
+</dialog>
+<script>/*APP*/</script>
+</body>
+</html>
