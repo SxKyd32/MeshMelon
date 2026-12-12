@@ -59,7 +59,7 @@ export function renderReport(report){
   const time=new Date(report.时间).toLocaleString('zh-CN',{hour12:false});
   return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+
     '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><title>'+file+' · '+title+
-    '</title><style>'+css+'</style></head><body><header><small>MeshScope · '+title+'</small><h1>'+file+'</h1><small>导出于 '+esc(time)+
+    '</title><style>'+css+'</style></head><body><header><small>MeshMelon · '+title+'</small><h1>'+file+'</h1><small>导出于 '+esc(time)+
     '</small></header><main>'+(batch?batchDetails(report):modelDetails(report))+'</main></body></html>';
 }
 

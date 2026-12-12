@@ -350,7 +350,7 @@ function rememberCurrent(){
 }
 function makeReport(model,policy,list,notes){
   const hardLimit=policy.limit;
-  return {工具:'MeshScope',时间:new Date().toISOString(),文件:model.name,字节数:model.size,
+  return {工具:'MeshMelon',时间:new Date().toISOString(),文件:model.name,字节数:model.size,
     自动指标:model.metrics,三角面硬上限:hardLimit,预算结果:policy.status,面数预算:policy,
     自动检测:model.assessment??{状态:'待检测'}, 
     人工复核:list.map(([title],i)=>({检查项:title,结果:notes[i].status,备注:notes[i].note}))};
@@ -510,7 +510,7 @@ if($('batchBar')){
   });
   $('exportBatch').onclick=()=>{
     if(!batch||locked)return;
-    const report={工具:'MeshScope',时间:new Date().toISOString(),压缩包:batch.name,汇总:batchCounts(),
+    const report={工具:'MeshMelon',时间:new Date().toISOString(),压缩包:batch.name,汇总:batchCounts(),
       模型:batch.entries.map(e=>({路径:e.path,状态:entryStatus(e),错误:e.error,报告:e.report}))};
     download(report,batch.name.replace(/\.zip$/i,'')+'-批量检查报告.html');
   };
